@@ -1,0 +1,27 @@
+# Caddy reverse proxy for the AI Company OS — single domain, automatic HTTPS.
+#
+# Caddy obtains and renews a Let's Encrypt certificate for {$DOMAIN} automatically
+# (just point an A record at the VPS and open ports 80/443).
+#
+# Routing on one origin (https://DOMAIN):
+#   - API paths  -> backend:8000  (REST + the /ws WebSocket; WS upgrade is handled
+#     transparently by reverse_proxy, no extra config needed)
+#   - everything else -> frontend:3000 (the Next.js dashboard)
+#
+# NOTE: if you add new top-level API routes to the FastAPI app, add their path
+# prefixes to the @api matcher below so they reach the backend.
+
+{$DOMAIN} {
+	encode gzip
+
+	# Backend API surface (keep in sync with ai_company/api/main.py routes).
+	@api {
+		path /healthz /metrics /ask /ask/* /ws
+		path /projects /projects/* /codebases /codebases/*
+		path /docs /docs/* /openapi.json /redoc
+	}
+	reverse_proxy @api backend:8000
+
+	# Everything else is the dashboard.
+	reverse_proxy frontend:3000
+}

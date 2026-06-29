@@ -1,0 +1,39 @@
+__pycache__/
+*.pyc
+.env
+.env.local
+*.db
+workspace/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.next/
+*.egg-info/
+
+# Playwright (e2e) artifacts
+test-results/
+playwright-report/
+blob-report/
+.last-run.json
+
+# local secrets (never commit)
+backend/.env
+
+# --- added on publish ---
+.env
+.env.*
+!.env*.example
+node_modules/
+.venv/
+venv/
+__pycache__/
+dist/
+build/
+.next/
+.vercel/
+.DS_Store
+sample_data/
+public/uploads/
+dist-ssr/
+*.db
+*.sqlite

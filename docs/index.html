@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Company OS — Documentation</title>
+  <style>
+    :root {
+      --bg: #0b0f17; --panel: #131a26; --panel2: #182231; --border: #243044;
+      --text: #e6edf6; --muted: #8a99ad; --accent: #4f8cff; --accent2: #7c5cff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 40px 24px 64px; }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 11px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 17px;
+    }
+    h1 { font-size: 22px; margin: 0; letter-spacing: .3px; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .lead { color: var(--muted); margin: 18px 0 28px; font-size: 14.5px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+    a.card {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 18px 16px; transition: border-color .15s, transform .15s;
+    }
+    a.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .tag {
+      display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .5px;
+      text-transform: uppercase; color: var(--accent2); margin-bottom: 8px;
+    }
+    .card h2 { font-size: 15.5px; margin: 0 0 6px; }
+    .card p { color: var(--muted); font-size: 12.8px; margin: 0; }
+    .pill { float: right; font-size: 11px; color: var(--muted); }
+    .section-title {
+      font-size: 12px; text-transform: uppercase; letter-spacing: .6px;
+      color: var(--muted); margin: 30px 0 12px; font-weight: 700;
+    }
+    footer { margin-top: 36px; color: var(--muted); font-size: 12px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div>
+        <h1>AI Company OS — Documentation</h1>
+        <div class="sub">Autonomous multi-agent software delivery</div>
+      </div>
+    </div>
+    <p class="lead">
+      Reference documents for the platform — design, architecture, a code-level
+      component deep dive, an interview/study guide, and competitive material.
+      Click any card to open the PDF.
+    </p>
+
+    <div class="section-title">Technical</div>
+    <div class="grid">
+      <a class="card" href="AI-Company-OS.pdf">
+        <span class="tag">Design Doc</span><span class="pill">PDF</span>
+        <h2>Technical Design Document</h2>
+        <p>Requirements, architecture, component &amp; API reference, end-to-end flow, usage.</p>
+      </a>
+      <a class="card" href="AI-Company-OS-Component-Deep-Dive.pdf">
+        <span class="tag">Deep Dive</span><span class="pill">PDF</span>
+        <h2>Component Deep Dive</h2>
+        <p>Code-level walkthrough of every component + the full end-to-end state trace.</p>
+      </a>
+      <a class="card" href="AI-Company-OS-Interview-Prep.pdf">
+        <span class="tag">Study Guide</span><span class="pill">PDF</span>
+        <h2>Interview / Study Guide</h2>
+        <p>Big picture, API calls in plain language, Python concepts, likely Q&amp;A.</p>
+      </a>
+      <a class="card" href="FEATURE-ROADMAP.md">
+        <span class="tag">Roadmap</span><span class="pill">MD</span>
+        <h2>Feature Roadmap</h2>
+        <p>Competitive feature backlog mapped to the codebase, by priority.</p>
+      </a>
+    </div>
+
+    <div class="section-title">Business</div>
+    <div class="grid">
+      <a class="card" href="AI-Company-OS-Brief.pdf">
+        <span class="tag">Capabilities</span><span class="pill">PDF</span>
+        <h2>Enterprise Capabilities Brief</h2>
+        <p>Positioning, capability pillars, feature catalog with shipped/roadmap status.</p>
+      </a>
+      <a class="card" href="AI-Company-OS-Comparison.pdf">
+        <span class="tag">Comparison</span><span class="pill">PDF</span>
+        <h2>Competitive Comparison</h2>
+        <p>One-page matrix vs. the hosted autonomous-dev leaders.</p>
+      </a>
+    </div>
+
+    <footer>
+      AI Company OS &middot; served from <code>/docs</code> &middot;
+      <a href="/">back to the dashboard</a>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "aicompany-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser-driven end-to-end tests for AI Company OS (Playwright).",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

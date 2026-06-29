@@ -1,0 +1,94 @@
+# VPS deployment for the shared Hostinger box (srv1280455).
+#
+# This box already runs nginx on 80/443 (reverse-proxies every *.datallmai.com
+# subdomain via certbot), so — unlike docker-compose.prod.yml — there is NO Caddy
+# here and NO service binds 80/443. Instead:
+#   - backend  publishes 127.0.0.1:8003 -> 8000  (free port on this box)
+#   - frontend publishes 127.0.0.1:8004 -> 3000  (3000/3001 are taken by other stacks)
+#   - db / redis stay internal to the compose network (host 5432 is taken)
+#   - the host nginx site `aicompany.datallmai.com` reverse-proxies to 8003/3001
+#     (see deploy/nginx-aicompany.datallmai.com.conf)
+#
+# LLM: uses the shared `ollama` container (llama3.2:3b) reachable on the external
+# docker network offline-ai-business-assistant_default. Do NOT modify that stack.
+#
+# Deploy:  docker compose -f docker-compose.vps.yml up -d --build
+# Full runbook: docs/DEPLOY-HOSTINGER.md
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aico}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-aico}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aico}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn ai_company.api.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-aico}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-aico}
+      VECTOR_BACKEND: pgvector
+      REDIS_URL: redis://redis:6379/0
+      # Shared Ollama on the external business-assistant network.
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      API_KEY: ${API_KEY:-}
+      CORS_ORIGINS: https://${DOMAIN:-aicompany.datallmai.com}
+      ROOT_PATH: /api          # mounted behind nginx at /api -> correct Swagger/OpenAPI URLs
+      LOG_JSON: "1"
+    ports:
+      - "127.0.0.1:8003:8000"   # bound to localhost; host nginx proxies to it
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - default
+      - shared_ollama
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Same-origin via the host nginx: the browser calls https://DOMAIN/api,
+        # nginx strips /api/ and forwards to the backend. Baked at build time.
+        NEXT_PUBLIC_API_BASE: https://${DOMAIN:-aicompany.datallmai.com}/api
+        NEXT_PUBLIC_WS_URL: wss://${DOMAIN:-aicompany.datallmai.com}/api/ws
+        NEXT_PUBLIC_API_KEY: ${API_KEY:-}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8004:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  default:
+  # The shared Ollama lives in the offline-ai-business-assistant compose project.
+  shared_ollama:
+    external: true
+    name: offline-ai-business-assistant_default

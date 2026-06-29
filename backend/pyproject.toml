@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-company-os"
+version = "0.1.0"
+description = "Multi-agent AI company operating system — backend"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy[asyncio]>=2.0",
+    "greenlet>=3.0",
+    "structlog>=24.1",
+    "httpx>=0.27",
+    "tenacity>=8.3",
+]
+
+[project.optional-dependencies]
+# Real backing services. The app runs without these (SQLite + in-memory + mock LLM).
+postgres = ["asyncpg>=0.29", "pgvector>=0.3"]
+sqlite = ["aiosqlite>=0.20"]
+llm = ["openai>=1.40", "anthropic>=0.34"]
+orchestration = ["langgraph>=0.2"]
+redis = ["redis>=5.0"]
+mcp = ["mcp>=1.0"]
+# QA agent runs generated tests with pytest; needed in the runtime image (not just dev).
+qa = ["pytest>=8.0"]
+migrations = ["alembic>=1.13", "psycopg2-binary>=2.9"]  # psycopg2 = sync driver alembic uses
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.5", "alembic>=1.13"]
+
+[tool.setuptools.packages.find]
+include = ["ai_company*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
